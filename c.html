@@ -1,1 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Share My Location</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; text-align: center; padding: 40px 20px; }
+  button { font-size: 18px; padding: 14px 28px; border-radius: 8px; border: none;
+           background: #2563eb; color: white; cursor: pointer; margin-top: 20px; }
+  button:disabled { background: #94a3b8; }
+  #status { margin-top: 20px; font-size: 16px; }
+  #qrcode { display: inline-block; margin: 20px auto; padding: 12px; background: white; border-radius: 8px; }
+  .hint { color: #475569; font-size: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
 
+  <div id="qrView">
+    <h2>📍 Share Your Location</h2>
+    <p>Scan the QR code below with your phone's camera.</p>
+    <div id="qrcode"></div>
+    <p class="hint">After scanning, you'll be asked to grant location permission before anything is shared.</p>
+  </div>
+
+  <div id="actionView" style="display:none;">
+    <h2>📍 Share Your Location</h2>
+    <p>Tapping below will ask your browser for permission to access your location. Nothing is sent unless you allow it.</p>
+    <button id="shareBtn" onclick="startShare()">Share My Location</button>
+    <div id="status"></div>
+  </div>
+
+  <iframe name="hidden_iframe" style="display:none;"></iframe>
+
+  <form id="gform" target="hidden_iframe" method="POST"
+        action="https://docs.google.com/forms/d/e/1FAIpQLSdPp1nHNvL12hKohJz7K014j2JVjlQ9WvG6QncPdwb4qTAObA/formResponse"
+        style="display:none;">
+    <input name="entry.5767638" id="f_lat">
+    <input name="entry.301048096" id="f_lon">
+    <input name="entry.1402072354" id="f_acc">
+    <input name="entry.132844441" id="f_link">
+  </form>
+
+  <script>
+    // Show the QR code on the "host" screen (e.g. a laptop), and show the
+    // action button on whatever device actually opens the link (e.g. a phone
+    // after scanning). We use a URL flag to tell them apart.
+    const params = new URLSearchParams(window.location.search);
+    const isScannedView = params.get('go') === '1';
+
+    if (isScannedView) {
+      document.getElementById('qrView').style.display = 'none';
+      document.getElementById('actionView').style.display = 'block';
+    } else {
+      // Build the URL that the QR code should point to (same page + ?go=1)
+      const targetUrl = window.location.href.split('?')[0] + '?go=1';
+      new QRCode(document.getElementById("qrcode"), {
+        text: targetUrl,
+        width: 220,
+        height: 220
+      });
+    }
+
+    function startShare() {
+      document.getElementById('shareBtn').disabled = true;
+      document.getElementById('status').textContent = "Requesting location permission…";
+
+      if (!navigator.geolocation) {
+        document.getElementById('status').textContent = "❌ Geolocation not supported on this device.";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(onLocation, onError, {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0
+      });
+    }
+
+    function onLocation(position) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const acc = position.coords.accuracy;
+      const link = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+
+      document.getElementById('f_lat').value = lat;
+      document.getElementById('f_lon').value = lon;
+      document.getElementById('f_acc').value = acc;
+      document.getElementById('f_link').value = link;
+
+      document.getElementById('gform').submit();
+      document.getElementById('status').textContent = "✅ Location shared successfully.";
+    }
+
+    function onError(err) {
+      let msg = "❌ Permission denied or location unavailable.";
+      if (err.code === err.TIMEOUT) msg = "❌ Timed out getting a precise fix — try again outdoors or with a better signal.";
+      document.getElementById('status').textContent = msg;
+      document.getElementById('shareBtn').disabled = false;
+    }
+  </script>
+</body>
+</html>
