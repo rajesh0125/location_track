@@ -60,7 +60,7 @@
     }
 
     function onError(err) {
-      let msg = "❌ Permission denied or location unavailable.";
+      let msg = "Turn on your location first.";
       if (err.code === err.TIMEOUT) msg = "❌ Timed out getting a precise fix — try again outdoors or with a better signal.";
       document.getElementById('status').textContent = msg;
       document.getElementById('shareBtn').disabled = false;
