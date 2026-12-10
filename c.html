@@ -2,32 +2,19 @@
 <html>
 <head>
 <title>Share My Location</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-  body { font-family: system-ui, sans-serif; text-align: center; padding: 40px 20px; }
+  body { font-family: system-ui, sans-serif; text-align: center; padding: 60px 20px; }
   button { font-size: 18px; padding: 14px 28px; border-radius: 8px; border: none;
-           background: #2563eb; color: white; cursor: pointer; margin-top: 20px; }
+           background: #2563eb; color: white; cursor: pointer; }
   button:disabled { background: #94a3b8; }
   #status { margin-top: 20px; font-size: 16px; }
-  #qrcode { display: inline-block; margin: 20px auto; padding: 12px; background: white; border-radius: 8px; }
-  .hint { color: #475569; font-size: 14px; margin-top: 8px; }
 </style>
 </head>
 <body>
-
-  <div id="qrView">
-    <h2>📍 Share Your Location</h2>
-    <p>Scan the QR code below with your phone's camera.</p>
-    <div id="qrcode"></div>
-    <p class="hint">After scanning, you'll be asked to grant location permission before anything is shared.</p>
-  </div>
-
-  <div id="actionView" style="display:none;">
-    <h2>📍 Share Your Location</h2>
-    <p>Tapping below will ask your browser for permission to access your location. Nothing is sent unless you allow it.</p>
-    <button id="shareBtn" onclick="startShare()">Share My Location</button>
-    <div id="status"></div>
-  </div>
+  <h2>📍 Share Your Location</h2>
+  <p>Tapping below will get your current GPS location and send it to the form owner.</p>
+  <button id="shareBtn" onclick="startShare()">Share My Location</button>
+  <div id="status"></div>
 
   <iframe name="hidden_iframe" style="display:none;"></iframe>
 
@@ -41,25 +28,6 @@
   </form>
 
   <script>
-    // Show the QR code on the "host" screen (e.g. a laptop), and show the
-    // action button on whatever device actually opens the link (e.g. a phone
-    // after scanning). We use a URL flag to tell them apart.
-    const params = new URLSearchParams(window.location.search);
-    const isScannedView = params.get('go') === '1';
-
-    if (isScannedView) {
-      document.getElementById('qrView').style.display = 'none';
-      document.getElementById('actionView').style.display = 'block';
-    } else {
-      // Build the URL that the QR code should point to (same page + ?go=1)
-      const targetUrl = window.location.href.split('?')[0] + '?go=1';
-      new QRCode(document.getElementById("qrcode"), {
-        text: targetUrl,
-        width: 220,
-        height: 220
-      });
-    }
-
     function startShare() {
       document.getElementById('shareBtn').disabled = true;
       document.getElementById('status').textContent = "Requesting location permission…";
